@@ -15,6 +15,7 @@ document.querySelectorAll('form[data-tel]').forEach(function (form) {
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var s = form.querySelector('.form-status');
+    s.hidden = false;
     s.textContent = 'Your request was not sent. Online requests are not open yet, so please call.';
     s.classList.add('show');
     window.location.href = 'tel:' + form.dataset.tel;

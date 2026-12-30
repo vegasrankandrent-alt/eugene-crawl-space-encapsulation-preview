@@ -46,13 +46,24 @@
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     btn.textContent = open ? 'Close' : 'Menu';
   };
-  // Without a form key nothing is sent; say so.
+  // The form key lives here only, so connecting the form means replacing the footer, not every page.
+  // With no key nothing is sent, and the form says so.
+  var KEY = '';
   document.querySelectorAll('.fr form.quote-form').forEach(function (f) {
-    if (f.querySelector('[name=access_key]')) return;
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var s = f.querySelector('.form-status');
-      if (s) { s.hidden = false; s.textContent = 'This form is not connected yet, so nothing was sent. Please call.'; }
+      var b = f.querySelector('button[type=submit]'), n = f.querySelector('.form-status');
+      if (!n) { n = document.createElement('p'); n.className = 'form-status'; n.setAttribute('role', 'status'); b.after(n); }
+      n.hidden = false; n.classList.add('show');
+      if (!KEY) { n.textContent = 'This form is not connected yet, so nothing was sent. Please call.'; return; }
+      var d = new FormData(f);
+      d.append('access_key', KEY); d.append('subject', 'New request - Eugene Crawl Space Encapsulation'); d.append('from_name', 'Eugene Crawl Space Encapsulation Website');
+      b.disabled = true; n.textContent = 'Sending...';
+      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { Accept: 'application/json' }, body: d })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.success) throw new Error(r.message); f.reset(); n.textContent = 'Thanks! We got your request.'; })
+        .catch(function () { n.textContent = 'Sorry, that did not send. Please call instead.'; })
+        .then(function () { b.disabled = false; });
     });
   });
   // The editor preview serves pages under /site/ID. A published site is not affected.
